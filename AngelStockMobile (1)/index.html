@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dionisia - Agua Envasada</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Navegación -->
+        <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+            <div class="container-fluid">
+                <a class="navbar-brand" href="#">
+                    <i class="fas fa-warehouse me-2"></i>
+                    Dionisia - Agua Envasada
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <ul class="navbar-nav me-auto">
+                        <li class="nav-item">
+                            <a class="nav-link active" href="#" id="nav-inventario">Inventario</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" id="nav-agregar">Agregar Producto</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" id="nav-stock">Stock</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" id="nav-ventas">Ventas</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" id="nav-empleados">Empleados</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" id="nav-clientes">Clientes</a>
+                        </li>
+                        <li class="nav-item" id="nav-item-usuarios">
+                            <a class="nav-link" href="#" id="nav-usuarios">Gestionar Usuarios</a>
+                        </li>
+                    </ul>
+                    <div class="d-flex">
+                        <div class="auth-section">
+                            <span class="text-light me-2 d-none d-md-inline">Modo de solo lectura</span>
+                            <button class="btn btn-outline-light" id="btn-login">Iniciar Sesión</button>
+                        </div>
+                        <div class="user-section d-none">
+                            <span class="text-light me-2">Bienvenido, <span id="username-display"></span></span>
+                            <span class="badge bg-danger me-2 d-none" id="admin-badge">Administrador</span>
+                            <span class="badge bg-info me-2 d-none" id="user-badge">Solo lectura</span>
+                            <button class="btn btn-outline-light" id="btn-logout">Cerrar Sesión</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Contenedor principal -->
+        <main class="container mt-4">
+            <!-- Sección de Login (inicialmente oculta) -->
+            <section id="auth-section" class="d-none">
+                <div class="row justify-content-center">
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header bg-primary text-white">
+                                <h5 class="mb-0">Iniciar Sesión</h5>
+                            </div>
+                            <div class="card-body">
+                                <!-- Formulario de Login -->
+                                <form id="login-form">
+                                    <div class="mb-3">
+                                        <label for="login-username" class="form-label">Usuario</label>
+                                        <input type="text" class="form-control" id="login-username" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="login-password" class="form-label">Contraseña</label>
+                                        <input type="password" class="form-control" id="login-password" required>
+                                    </div>
+                                    <div class="alert alert-info">
+                                        <small><i class="fas fa-info-circle"></i> Los usuarios son creados por el administrador del sistema.</small>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary">Iniciar Sesión</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Sección de Inventario (visible por defecto) -->
+            <section id="inventario-section">
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <h2>Inventario de Maderas</h2>
+                        <div id="readonly-message" class="alert alert-info py-1 px-2 mt-1 d-none">
+                            <small><i class="fas fa-info-circle"></i> Modo de solo lectura. <a href="#" id="login-link">Inicia sesión</a> para editar el inventario.</small>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="input-group">
+                            <input type="text" class="form-control" id="search-input" placeholder="Buscar productos...">
+                            <button class="btn btn-outline-secondary" type="button" id="search-button">
+                                <i class="fas fa-search"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-12">
+                        <div class="btn-group">
+                            <button class="btn btn-outline-secondary" id="filter-all">Todos</button>
+                            <button class="btn btn-outline-secondary" id="filter-low-stock">Bajo Stock</button>
+                            <button class="btn btn-outline-secondary" id="filter-category">Por Categoría</button>
+                        </div>
+                        <select class="form-select d-none ms-2 w-auto d-inline-block" id="category-select">
+                            <option value="">Seleccionar categoría</option>
+                            <option value="madera-dura">Madera Dura</option>
+                            <option value="madera-blanda">Madera Blanda</option>
+                            <option value="tableros">Tableros</option>
+                            <option value="acabados">Acabados</option>
+                            <option value="herrajes">Herrajes</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>ID</th>
+                                <th>Nombre</th>
+                                <th>Categoría</th>
+                                <th>Cantidad</th>
+                                <th>Precio Unitario</th>
+                                <th>Valor Total</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="inventory-table-body">
+                            <!-- Los datos se cargarán dinámicamente aquí -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <div id="no-products-message" class="alert alert-info d-none">
+                    No hay productos en el inventario. ¡Agrega algunos!
+                </div>
+            </section>
+
+            <!-- Sección para Agregar/Editar Producto (inicialmente oculta) -->
+            <section id="agregar-section" class="d-none">
+                <div class="row justify-content-center">
+                    <div class="col-md-8">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 id="form-title">Agregar Nuevo Producto</h3>
+                            </div>
+                            <div class="card-body">
+                                <form id="product-form">
+                                    <input type="hidden" id="product-id">
+                                    <div class="mb-3">
+                                        <label for="product-name" class="form-label">Nombre del Producto</label>
+                                        <input type="text" class="form-control" id="product-name" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="product-category" class="form-label">Categoría</label>
+                                        <select class="form-select" id="product-category" required>
+                                            <option value="">Seleccionar categoría</option>
+                                            <option value="madera-dura">Madera Dura</option>
+                                            <option value="madera-blanda">Madera Blanda</option>
+                                            <option value="tableros">Tableros</option>
+                                            <option value="acabados">Acabados</option>
+                                            <option value="herrajes">Herrajes</option>
+                                        </select>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label for="product-quantity" class="form-label">Cantidad</label>
+                                            <input type="number" class="form-control" id="product-quantity" min="0" required>
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label for="product-price" class="form-label">Precio Unitario ($)</label>
+                                            <input type="number" class="form-control" id="product-price" min="0" step="0.01" required>
+                                        </div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="product-description" class="form-label">Descripción</label>
+                                        <textarea class="form-control" id="product-description" rows="3"></textarea>
+                                    </div>
+                                    <div class="d-flex justify-content-between">
+                                        <button type="button" class="btn btn-secondary" id="btn-cancel">Cancelar</button>
+                                        <button type="submit" class="btn btn-primary" id="btn-save">Guardar Producto</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Sección para Gestionar Usuarios (inicialmente oculta) -->
+            <section id="usuarios-section" class="d-none">
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <h2>Gestión de Usuarios</h2>
+                    </div>
+                    <div class="col-md-6 text-end">
+                        <button class="btn btn-primary" id="btn-nuevo-usuario">
+                            <i class="fas fa-user-plus"></i> Nuevo Usuario
+                        </button>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Usuario</th>
+                                <th>Rol</th>
+                                <th>Fecha de Creación</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="users-table-body">
+                            <!-- Los datos se cargarán dinámicamente aquí -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <div id="no-users-message" class="alert alert-info d-none">
+                    No hay usuarios registrados.
+                </div>
+            </section>
+
+            <!-- Formulario para Agregar/Editar Usuario (inicialmente oculto) -->
+            <section id="usuario-form-section" class="d-none">
+                <div class="row justify-content-center">
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 id="user-form-title">Nuevo Usuario</h3>
+                            </div>
+                            <div class="card-body">
+                                <form id="user-form">
+                                    <input type="hidden" id="edit-username">
+                                    <div class="mb-3">
+                                        <label for="user-username" class="form-label">Nombre de Usuario</label>
+                                        <input type="text" class="form-control" id="user-username" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="user-password" class="form-label">Contraseña</label>
+                                        <input type="password" class="form-control" id="user-password" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="user-role" class="form-label">Rol</label>
+                                        <select class="form-select" id="user-role" required>
+                                            <option value="user">Usuario</option>
+                                            <option value="admin">Administrador</option>
+                                        </select>
+                                    </div>
+                                    <div class="d-flex justify-content-between">
+                                        <button type="button" class="btn btn-secondary" id="btn-cancel-user">Cancelar</button>
+                                        <button type="submit" class="btn btn-primary">Guardar Usuario</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Sección de Stock -->
+            <section id="stock-section" class="d-none">
+                <div class="row mb-4">
+                    <div class="col-md-6 col-8">
+                        <h2>Control de Stock</h2>
+                    </div>
+                    <div class="col-md-6 col-4 text-end">
+                        <button class="btn btn-primary" id="btn-actualizar-stock">
+                            <i class="fas fa-sync-alt"></i> <span class="d-none d-sm-inline">Actualizar Stock</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <div class="input-group">
+                            <input type="text" class="form-control" id="stock-search" placeholder="Buscar producto o categoría...">
+                            <button class="btn btn-outline-secondary" type="button" id="stock-search-btn">
+                                <i class="fas fa-search"></i>
+                            </button>
+                            <button class="btn btn-outline-secondary" type="button" id="stock-search-clear">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>ID</th>
+                                <th>Producto</th>
+                                <th>Categoría</th>
+                                <th>Stock Actual</th>
+                                <th>Stock Mínimo</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="stock-table-body">
+                            <!-- Los datos se cargarán dinámicamente aquí -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <div id="no-stock-message" class="alert alert-info d-none">
+                    No hay productos en el inventario para mostrar el stock.
+                </div>
+            </section>
+
+            <!-- Sección de Ventas -->
+            <section id="ventas-section" class="d-none">
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <h2>Registro de Ventas</h2>
+                    </div>
+                    <div class="col-md-6 text-end">
+                        <button class="btn btn-primary" id="btn-nueva-venta">
+                            <i class="fas fa-plus"></i> Nueva Venta
+                        </button>
+                    </div>
+                </div>
+
+                <div class="row mb-4">
+                    <div class="col-lg-8 col-12 mb-2 mb-lg-0">
+                        <div class="input-group">
+                            <input type="text" class="form-control" id="ventas-search" placeholder="Buscar por cliente, estado o método de pago...">
+                            <button class="btn btn-outline-secondary" type="button" id="ventas-search-btn">
+                                <i class="fas fa-search"></i>
+                            </button>
+                            <button class="btn btn-outline-secondary" type="button" id="ventas-search-clear">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 col-12">
+                        <div class="input-group">
+                            <span class="input-group-text d-none d-sm-block">Fecha:</span>
+                            <span class="input-group-text d-sm-none"><i class="fas fa-calendar"></i></span>
+                            <input type="date" class="form-control" id="ventas-date-filter">
+                            <button class="btn btn-outline-secondary" type="button" id="ventas-date-filter-btn">
+                                <i class="fas fa-filter"></i>
+                            </button>
+                            <button class="btn btn-outline-secondary" type="button" id="ventas-date-filter-clear">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>ID</th>
+                                <th>Fecha</th>
+                                <th>Cliente</th>
+                                <th>Total</th>
+                                <th>Estado</th>
+                                <th>Método de Pago</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ventas-table-body">
+                            <!-- Los datos se cargarán dinámicamente aquí -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <div id="no-ventas-message" class="alert alert-info d-none">
+                    No hay ventas registradas.
+                </div>
+
+                <!-- Resumen de Ventas -->
+                <div class="card mt-4">
+                    <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Resumen de Ventas</h5>
+                        <div class="d-flex">
+                            <select id="mes-filtro" class="form-select form-select-sm me-2" style="width: auto;">
+                                <option value="todos">Todos los meses</option>
+                                <option value="0">Enero</option>
+                                <option value="1">Febrero</option>
+                                <option value="2">Marzo</option>
+                                <option value="3">Abril</option>
+                                <option value="4">Mayo</option>
+                                <option value="5">Junio</option>
+                                <option value="6">Julio</option>
+                                <option value="7">Agosto</option>
+                                <option value="8">Septiembre</option>
+                                <option value="9">Octubre</option>
+                                <option value="10">Noviembre</option>
+                                <option value="11">Diciembre</option>
+                            </select>
+                            <select id="anio-filtro" class="form-select form-select-sm">
+                                <!-- Los años se cargarán dinámicamente -->
+                            </select>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-3 mb-3">
+                                <div class="card bg-light">
+                                    <div class="card-body text-center">
+                                        <h6 class="card-title">Ventas Totales</h6>
+                                        <h3 id="ventas-total-count">0</h3>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <div class="card bg-light">
+                                    <div class="card-body text-center">
+                                        <h6 class="card-title">Ingresos Totales</h6>
+                                        <h3 id="ventas-total-ingresos">$0.00</h3>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <div class="card bg-light">
+                                    <div class="card-body text-center">
+                                        <h6 class="card-title">Venta Promedio</h6>
+                                        <h3 id="ventas-promedio">$0.00</h3>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3 mb-3" style="display: none;">
+                                <div class="card bg-light">
+                                    <div class="card-body text-center">
+                                        <h6 class="card-title">Impuestos Recaudados</h6>
+                                        <h3 id="ventas-total-impuestos">$0.00</h3>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row mt-3">
+                            <div class="col-md-6">
+                                <div class="card">
+                                    <div class="card-header bg-light">
+                                        <h6 class="mb-0">Ventas por Método de Pago</h6>
+                                    </div>
+                                    <div class="card-body">
+                                        <div id="ventas-por-metodo-pago">
+                                            <p class="text-center">No hay datos disponibles</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card">
+                                    <div class="card-header bg-light">
+                                        <h6 class="mb-0">Clientes Principales</h6>
+                                    </div>
+                                    <div class="card-body">
+                                        <div id="ventas-por-cliente">
+                                            <p class="text-center">No hay datos disponibles</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Sección de Empleados -->
+            <section id="empleados-section" class="d-none">
+                <div class="row mb-4">
+                    <div class="col-md-6 col-8">
+                        <h2>Gestión de Empleados</h2>
+                    </div>
+                    <div class="col-md-6 col-4 text-end">
+                        <button class="btn btn-primary" id="btn-nuevo-empleado">
+                            <i class="fas fa-user-plus"></i> <span class="d-none d-sm-inline">Nuevo Empleado</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <div class="input-group">
+                            <input type="text" class="form-control" id="empleados-search" placeholder="Buscar empleado...">
+                            <button class="btn btn-outline-secondary" type="button" id="empleados-search-btn">
+                                <i class="fas fa-search"></i>
+                            </button>
+                            <button class="btn btn-outline-secondary" type="button" id="empleados-search-clear">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>ID</th>
+                                <th>Nombre</th>
+                                <th>Cargo</th>
+                                <th>Teléfono</th>
+                                <th>Email</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="empleados-table-body">
+                            <!-- Los datos se cargarán dinámicamente aquí -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <div id="no-empleados-message" class="alert alert-info d-none">
+                    No hay empleados registrados.
+                </div>
+            </section>
+
+            <!-- Sección de Clientes -->
+            <section id="clientes-section" class="d-none">
+                <div class="row mb-4">
+                    <div class="col-md-6 col-8">
+                        <h2>Gestión de Clientes</h2>
+                    </div>
+                    <div class="col-md-6 col-4 text-end">
+                        <button class="btn btn-primary" id="btn-nuevo-cliente">
+                            <i class="fas fa-user-plus"></i> <span class="d-none d-sm-inline">Nuevo Cliente</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <div class="input-group">
+                            <input type="text" class="form-control" id="clientes-search" placeholder="Buscar cliente...">
+                            <button class="btn btn-outline-secondary" type="button" id="clientes-search-btn">
+                                <i class="fas fa-search"></i>
+                            </button>
+                            <button class="btn btn-outline-secondary" type="button" id="clientes-search-clear">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>ID</th>
+                                <th>Nombre</th>
+                                <th>Teléfono</th>
+                                <th>Email</th>
+                                <th>Dirección</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="clientes-table-body">
+                            <!-- Los datos se cargarán dinámicamente aquí -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <div id="no-clientes-message" class="alert alert-info d-none">
+                    No hay clientes registrados.
+                </div>
+            </section>
+        </main>
+
+        <!-- Modales -->
+        <div class="modal fade" id="delete-modal" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Confirmar Eliminación</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p>¿Estás seguro de que deseas eliminar este producto?</p>
+                        <p>Esta acción no se puede deshacer.</p>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="button" class="btn btn-danger" id="confirm-delete">Eliminar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal fade" id="product-details-modal" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="details-product-name">Detalles del Producto</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="row mb-3">
+                            <div class="col-4 fw-bold">ID:</div>
+                            <div class="col-8" id="details-product-id"></div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-4 fw-bold">Categoría:</div>
+                            <div class="col-8" id="details-product-category"></div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-4 fw-bold">Cantidad:</div>
+                            <div class="col-8" id="details-product-quantity"></div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-4 fw-bold">Precio Unitario:</div>
+                            <div class="col-8" id="details-product-price"></div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-4 fw-bold">Valor Total:</div>
+                            <div class="col-8" id="details-product-total"></div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-4 fw-bold">Descripción:</div>
+                            <div class="col-8" id="details-product-description"></div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Notificaciones -->
+        <div class="toast-container position-fixed top-0 end-0 p-3">
+            <div id="notification-toast" class="toast" role="alert" aria-live="assertive" aria-atomic="true" data-bs-delay="8000">
+                <div class="toast-header">
+                    <strong class="me-auto" id="toast-title">Notificación</strong>
+                    <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+                </div>
+                <div class="toast-body" id="toast-message">
+                    Mensaje de notificación
+                </div>
+            </div>
+        </div>
+
+        <div class="modal fade" id="delete-user-modal" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Confirmar Eliminación de Usuario</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p>¿Estás seguro de que deseas eliminar al usuario <strong id="delete-user-name"></strong>?</p>
+                        <p>Esta acción no se puede deshacer.</p>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="button" class="btn btn-danger" id="confirm-delete-user">Eliminar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para Nueva Venta -->
+    <div class="modal fade" id="nueva-venta-modal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title">Registrar Nueva Venta</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="venta-form">
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="venta-cliente" class="form-label">Cliente</label>
+                                <select class="form-select" id="venta-cliente" required>
+                                    <option value="">Seleccionar cliente...</option>
+                                    <!-- Las opciones se cargarán dinámicamente -->
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="venta-fecha" class="form-label">Fecha</label>
+                                <input type="date" class="form-control" id="venta-fecha" required>
+                            </div>
+                        </div>
+
+                        <div class="card mb-3">
+                            <div class="card-header bg-light">
+                                <h6 class="mb-0"><i class="fas fa-shopping-cart me-2"></i>Productos</h6>
+                            </div>
+                            <div class="card-body p-0">
+                                <div class="table-responsive">
+                                    <table class="table table-bordered table-striped mb-0">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th style="width: 40%">Producto</th>
+                                                <th style="width: 15%">Cantidad</th>
+                                                <th style="width: 15%">Precio</th>
+                                                <th style="width: 15%">Subtotal</th>
+                                                <th style="width: 15%">Acciones</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="venta-productos-body">
+                                            <!-- Los productos se agregarán dinámicamente -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            <div class="card-footer bg-light">
+                                <button type="button" class="btn btn-sm btn-success" id="btn-agregar-producto-venta">
+                                    <i class="fas fa-plus"></i> Agregar Producto
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="venta-notas" class="form-label">Notas</label>
+                                <textarea class="form-control" id="venta-notas" rows="3"></textarea>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="venta-subtotal" class="form-label">Subtotal</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text">$</span>
+                                        <input type="text" class="form-control" id="venta-subtotal" readonly>
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="venta-total" class="form-label">Total</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text">$</span>
+                                        <input type="text" class="form-control" id="venta-total" readonly>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="venta-metodo-pago" class="form-label">Método de Pago</label>
+                                    <select class="form-select form-select-lg" id="venta-metodo-pago" required>
+                                        <option value="">Seleccionar método de pago...</option>
+                                        <option value="Efectivo">Efectivo</option>
+                                        <option value="Transferencia">Transferencia</option>
+                                        <option value="Cheque">Cheque</option>
+                                        <option value="Tarjeta">Tarjeta de Crédito/Débito</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-primary" id="btn-guardar-venta">Guardar Venta</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para Agregar Producto a Venta -->
+    <div class="modal fade" id="agregar-producto-venta-modal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title"><i class="fas fa-plus-circle me-2"></i>Agregar Producto</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="agregar-producto-venta-form">
+                        <div class="mb-3">
+                            <label for="producto-venta-id" class="form-label">Producto</label>
+                            <select class="form-select form-select-lg" id="producto-venta-id" required>
+                                <option value="">Seleccionar producto...</option>
+                                <!-- Las opciones se cargarán dinámicamente -->
+                            </select>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="producto-venta-cantidad" class="form-label">Cantidad</label>
+                                <input type="number" class="form-control form-control-lg" id="producto-venta-cantidad" min="1" value="1" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="producto-venta-precio" class="form-label">Precio Unitario</label>
+                                <div class="input-group input-group-lg">
+                                    <span class="input-group-text">$</span>
+                                    <input type="number" class="form-control" id="producto-venta-precio" step="0.01" required>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="producto-venta-subtotal" class="form-label">Subtotal</label>
+                            <div class="input-group input-group-lg">
+                                <span class="input-group-text">$</span>
+                                <input type="text" class="form-control" id="producto-venta-subtotal" readonly>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-lg btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-lg btn-success" id="btn-confirmar-agregar-producto">
+                        <i class="fas fa-plus me-2"></i>Agregar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+
+
+    <!-- Modal para Ver Detalles de Cliente -->
+    <div class="modal fade" id="ver-cliente-modal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-info text-white">
+                    <h5 class="modal-title">Detalles del Cliente</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row mb-3">
+                        <div class="col-md-12 text-center mb-3">
+                            <div class="avatar-circle">
+                                <i class="fas fa-user fa-3x"></i>
+                            </div>
+                        </div>
+                        <div class="col-md-12 text-center">
+                            <h4 id="cliente-detalle-nombre">Nombre del Cliente</h4>
+                            <span class="badge bg-primary" id="cliente-detalle-tipo">Tipo</span>
+                        </div>
+                    </div>
+
+                    <div class="card mb-3">
+                        <div class="card-header bg-light">
+                            <i class="fas fa-info-circle"></i> Información de Contacto
+                        </div>
+                        <div class="card-body">
+                            <div class="row mb-2">
+                                <div class="col-md-4 fw-bold">Teléfono:</div>
+                                <div class="col-md-8" id="cliente-detalle-telefono"></div>
+                            </div>
+                            <div class="row mb-2">
+                                <div class="col-md-4 fw-bold">Email:</div>
+                                <div class="col-md-8" id="cliente-detalle-email"></div>
+                            </div>
+                            <div class="row mb-2">
+                                <div class="col-md-4 fw-bold">Dirección:</div>
+                                <div class="col-md-8" id="cliente-detalle-direccion"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card mb-3">
+                        <div class="card-header bg-light">
+                            <i class="fas fa-sticky-note"></i> Notas
+                        </div>
+                        <div class="card-body">
+                            <p id="cliente-detalle-notas" class="mb-0">Sin notas</p>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header bg-light">
+                            <i class="fas fa-shopping-cart"></i> Historial de Compras
+                        </div>
+                        <div class="card-body">
+                            <p id="cliente-detalle-compras" class="mb-0">No hay compras registradas</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                    <button type="button" class="btn btn-primary" id="btn-editar-cliente-desde-detalle">Editar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para Nuevo Cliente -->
+    <div class="modal fade" id="nuevo-cliente-modal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title" id="cliente-form-title">Nuevo Cliente</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="cliente-form">
+                        <input type="hidden" id="cliente-id">
+                        <div class="mb-3">
+                            <label for="cliente-nombre" class="form-label">Nombre</label>
+                            <input type="text" class="form-control" id="cliente-nombre" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="cliente-telefono" class="form-label">Teléfono</label>
+                            <input type="tel" class="form-control" id="cliente-telefono" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="cliente-email" class="form-label">Email</label>
+                            <input type="email" class="form-control" id="cliente-email" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="cliente-direccion" class="form-label">Dirección</label>
+                            <textarea class="form-control" id="cliente-direccion" rows="2" required></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label for="cliente-tipo" class="form-label">Tipo</label>
+                            <select class="form-select" id="cliente-tipo" required>
+                                <option value="Particular">Particular</option>
+                                <option value="Empresa">Empresa</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="cliente-notas" class="form-label">Notas</label>
+                            <textarea class="form-control" id="cliente-notas" rows="2"></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-primary" id="btn-guardar-cliente">Guardar Cliente</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para Ver Detalles de Empleado -->
+    <div class="modal fade" id="ver-empleado-modal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-info text-white">
+                    <h5 class="modal-title">Detalles del Empleado</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row mb-3">
+                        <div class="col-md-12 text-center mb-3">
+                            <div class="avatar-circle">
+                                <i class="fas fa-user fa-3x"></i>
+                            </div>
+                        </div>
+                        <div class="col-md-12 text-center">
+                            <h4 id="empleado-detalle-nombre">Nombre del Empleado</h4>
+                            <span class="badge bg-primary" id="empleado-detalle-cargo">Cargo</span>
+                        </div>
+                    </div>
+
+                    <div class="card mb-3">
+                        <div class="card-header bg-light">
+                            <i class="fas fa-info-circle"></i> Información Personal
+                        </div>
+                        <div class="card-body">
+                            <div class="row mb-2">
+                                <div class="col-md-4 fw-bold">Teléfono:</div>
+                                <div class="col-md-8" id="empleado-detalle-telefono"></div>
+                            </div>
+                            <div class="row mb-2">
+                                <div class="col-md-4 fw-bold">Email:</div>
+                                <div class="col-md-8" id="empleado-detalle-email"></div>
+                            </div>
+                            <div class="row mb-2">
+                                <div class="col-md-4 fw-bold">Dirección:</div>
+                                <div class="col-md-8" id="empleado-detalle-direccion"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card mb-3">
+                        <div class="card-header bg-light">
+                            <i class="fas fa-briefcase"></i> Información Laboral
+                        </div>
+                        <div class="card-body">
+                            <div class="row mb-2">
+                                <div class="col-md-4 fw-bold">Fecha de Contratación:</div>
+                                <div class="col-md-8" id="empleado-detalle-fecha-contratacion"></div>
+                            </div>
+                            <div class="row mb-2">
+                                <div class="col-md-4 fw-bold">Salario:</div>
+                                <div class="col-md-8" id="empleado-detalle-salario"></div>
+                            </div>
+                            <div class="row mb-2">
+                                <div class="col-md-4 fw-bold">Antigüedad:</div>
+                                <div class="col-md-8" id="empleado-detalle-antiguedad"></div>
+                            </div>
+                            <div class="row mb-2">
+                                <div class="col-md-4 fw-bold">CVU/ALIAS:</div>
+                                <div class="col-md-8" id="empleado-detalle-cvu"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                    <button type="button" class="btn btn-primary" id="btn-editar-desde-detalle">Editar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para Nuevo Empleado -->
+    <div class="modal fade" id="nuevo-empleado-modal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title" id="empleado-form-title">Nuevo Empleado</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="empleado-form">
+                        <input type="hidden" id="empleado-id">
+                        <div class="mb-3">
+                            <label for="empleado-nombre" class="form-label">Nombre</label>
+                            <input type="text" class="form-control" id="empleado-nombre" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="empleado-cargo" class="form-label">Cargo</label>
+                            <select class="form-select" id="empleado-cargo" required>
+                                <option value="">Seleccionar cargo...</option>
+                                <option value="Gerente">Gerente</option>
+                                <option value="Vendedor">Vendedor</option>
+                                <option value="Almacenista">Almacenista</option>
+                                <option value="Administrativo">Administrativo</option>
+                                <option value="Otro">Otro</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="empleado-telefono" class="form-label">Teléfono</label>
+                            <input type="tel" class="form-control" id="empleado-telefono" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="empleado-email" class="form-label">Email</label>
+                            <input type="email" class="form-control" id="empleado-email" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="empleado-direccion" class="form-label">Dirección</label>
+                            <textarea class="form-control" id="empleado-direccion" rows="2" required></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label for="empleado-fecha-contratacion" class="form-label">Fecha de Contratación</label>
+                            <input type="date" class="form-control" id="empleado-fecha-contratacion" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="empleado-salario" class="form-label">Salario</label>
+                            <div class="input-group">
+                                <span class="input-group-text">$</span>
+                                <input type="number" class="form-control" id="empleado-salario" step="0.01" min="0" required>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="empleado-cvu" class="form-label">CVU/ALIAS</label>
+                            <input type="text" class="form-control" id="empleado-cvu" placeholder="CVU o ALIAS para transferencias">
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-primary" id="btn-guardar-empleado">Guardar Empleado</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sección para imprimir venta (oculta) -->
+    <div id="print-section" class="d-none">
+        <div class="container mt-4">
+            <div class="row mb-4">
+                <div class="col-12 text-center">
+                    <h2>Comprobante de Venta</h2>
+                    <h4>Inventario de Maderas</h4>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-6">
+                    <p><strong>Venta #:</strong> <span id="print-venta-id"></span></p>
+                    <p><strong>Fecha:</strong> <span id="print-venta-fecha"></span></p>
+                    <p><strong>Cliente:</strong> <span id="print-venta-cliente"></span></p>
+                </div>
+                <div class="col-6 text-end">
+                    <p><strong>Estado:</strong> <span id="print-venta-estado"></span></p>
+                    <p><strong>Método de Pago:</strong> <span id="print-venta-metodo-pago"></span></p>
+                </div>
+            </div>
+            <div class="row mt-4">
+                <div class="col-12">
+                    <table class="table table-bordered">
+                        <thead>
+                            <tr>
+                                <th>Producto</th>
+                                <th>Cantidad</th>
+                                <th>Precio</th>
+                                <th>Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody id="print-venta-productos">
+                            <!-- Los productos se cargarán dinámicamente -->
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <td colspan="3" class="text-end"><strong>Subtotal:</strong></td>
+                                <td id="print-venta-subtotal"></td>
+                            </tr>
+                            <tr>
+                                <td colspan="3" class="text-end"><strong>Total:</strong></td>
+                                <td id="print-venta-total"></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+            <div class="row mt-4">
+                <div class="col-12">
+                    <p><strong>Notas:</strong> <span id="print-venta-notas"></span></p>
+                </div>
+            </div>
+            <div class="row mt-5">
+                <div class="col-12 text-center">
+                    <p>¡Gracias por su compra!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para Ver Detalles de Venta -->
+    <div class="modal fade" id="ver-venta-modal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header bg-info text-white">
+                    <h5 class="modal-title">Detalles de la Venta #<span id="venta-detalle-id"></span></h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-header bg-light">
+                                    <h6 class="mb-0">Información General</h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row mb-2">
+                                        <div class="col-5 fw-bold">Fecha:</div>
+                                        <div class="col-7" id="venta-detalle-fecha"></div>
+                                    </div>
+                                    <div class="row mb-2">
+                                        <div class="col-5 fw-bold">Cliente:</div>
+                                        <div class="col-7" id="venta-detalle-cliente"></div>
+                                    </div>
+                                    <div class="row mb-2">
+                                        <div class="col-5 fw-bold">Estado:</div>
+                                        <div class="col-7"><span class="badge" id="venta-detalle-estado"></span></div>
+                                    </div>
+                                    <div class="row mb-2">
+                                        <div class="col-5 fw-bold">Método de Pago:</div>
+                                        <div class="col-7" id="venta-detalle-metodo-pago"></div>
+                                    </div>
+                                    <div class="row mb-2">
+                                        <div class="col-5 fw-bold">Notas:</div>
+                                        <div class="col-7" id="venta-detalle-notas"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-header bg-light">
+                                    <h6 class="mb-0">Resumen</h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row mb-2">
+                                        <div class="col-5 fw-bold">Subtotal:</div>
+                                        <div class="col-7" id="venta-detalle-subtotal"></div>
+                                    </div>
+                                    <div class="row mb-2">
+                                        <div class="col-5 fw-bold">Total:</div>
+                                        <div class="col-7 fw-bold text-primary" id="venta-detalle-total"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="card">
+                                <div class="card-header bg-light">
+                                    <h6 class="mb-0">Productos</h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="table-responsive">
+                                        <table class="table table-sm table-striped">
+                                            <thead class="table-dark">
+                                                <tr>
+                                                    <th>Producto</th>
+                                                    <th>Cantidad</th>
+                                                    <th>Precio</th>
+                                                    <th>Subtotal</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="venta-detalle-productos">
+                                                <!-- Los productos se cargarán dinámicamente -->
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary" id="btn-imprimir-venta">
+                        <i class="fas fa-print"></i> Imprimir Venta
+                    </button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/database.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/inventory.js"></script>
+    <script src="js/users.js"></script>
+    <script src="js/stock.js"></script>
+    <script src="js/ventas.js"></script>
+    <script src="js/empleados.js"></script>
+    <script src="js/clientes.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
